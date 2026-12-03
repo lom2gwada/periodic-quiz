@@ -39,6 +39,10 @@ button.element-tile:hover, button.element-tile:focus-visible { transform: scale(
 .periodic-legend-item:hover { filter: none; background: hsl(var(--cat) / .32); }
 .periodic-legend-item.is-active { background: hsl(var(--cat) / .5); color: var(--ink); }
 .fiche-tile { width: 3.6rem; height: 3.8rem; flex-shrink: 0; aspect-ratio: auto; }
+/* Vue compacte des fiches : le moteur réserve 2 rem à l'image (un drapeau) ; la tuile d'élément est plus haute et débordait sur le nom. */
+.atlas-tile:has(.fiche-tile) { grid-template-rows: 3rem auto auto; }
+.atlas-tile-media:has(.fiche-tile) { height: 3rem; }
+.atlas-tile .fiche-tile { width: 2.85rem; height: 3rem; padding: .3rem .1rem .1rem; }
 .mini-table { display: block; width: 100%; height: auto; }
 .mini-table-cell { fill: hsl(var(--cat) / .42); }
 .mini-table-cell.is-empty { fill: var(--border); opacity: .55; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { elementPosition } from './elementPosition'
+import { categoriesByCell, elementPosition } from './elementPosition'
 
 describe('elementPosition', () => {
   it('uses group and period for main-block elements', () => {
@@ -17,5 +17,16 @@ describe('elementPosition', () => {
 
   it('returns null when the position is unknown', () => {
     expect(elementPosition(999, NaN, NaN)).toBeNull()
+  })
+})
+
+describe('categoriesByCell', () => {
+  it('range chaque élément dans sa case, bloc f compris, et ignore ceux sans position', () => {
+    const cells = categoriesByCell([
+      { z: 1, group: 1, period: 1, category: 'non-métal' },
+      { z: 57, group: NaN, period: 6, category: 'lanthanide' },
+      { z: 500, group: NaN, period: NaN, category: 'inconnu' },
+    ])
+    expect([...cells]).toEqual([['1-1', 'non-métal'], ['3-9', 'lanthanide']])
   })
 })

@@ -14,3 +14,15 @@ export function elementPosition(z: number, group: number, period: number): GridP
   if (z >= 89 && z <= 103) return { column: z - 89 + 3, row: 10 }
   return null
 }
+
+export const cellKey = ({ column, row }: GridPosition): string => `${column}-${row}`
+
+/** Catégorie occupant chaque case de la grille (clé `cellKey`), pour colorer tout un aperçu du tableau. */
+export function categoriesByCell(elements: { z: number; group: number; period: number; category: string }[]): Map<string, string> {
+  const cells = new Map<string, string>()
+  for (const { z, group, period, category } of elements) {
+    const position = elementPosition(z, group, period)
+    if (position) cells.set(cellKey(position), category)
+  }
+  return cells
+}

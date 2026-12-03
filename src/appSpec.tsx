@@ -6,7 +6,7 @@ import { PeriodicBackground } from './components/PeriodicBackground'
 import { MiniPeriodicTable } from './components/MiniPeriodicTable'
 import { PeriodicTablePage } from './components/PeriodicTablePage'
 import { categoryClass } from './utils/elementCategory'
-import { elementPosition } from './utils/elementPosition'
+import { categoriesByCell, elementPosition } from './utils/elementPosition'
 import { configurationAliases, matchConfiguration } from './utils/electronConfig'
 
 /** Regroupement des catégories sur l'accueil (une catégorie = une colonne du CSV, plus `map` pour la question « Position »).
@@ -180,8 +180,8 @@ const buildIntro = (count: number): SpeechTemplates => Object.fromEntries(
   Object.entries(introTemplate).map(([loc, sentences]) => [loc, (sentences ?? []).map((s) => s.replace('{COUNT}', String(count)))]),
 ) as SpeechTemplates
 
-/** Mini tableau périodique (élément courant coloré), agrandi au survol. */
-function TablePosition({ row, name }: { row: Row; name: string }) {
+/** Mini tableau périodique (catégories en transparence, élément courant en couleur pleine), agrandi au survol. */
+function TablePosition({ row, name, categories }: { row: Row; name: string; categories: ReadonlyMap<string, string> }) {
   const t = useT()
   const position = elementPosition(Number(row[COLUMNS.number]), Number(row[COLUMNS.group]), Number(row[COLUMNS.period]))
   const category = row[COLUMNS.category] ?? ''
@@ -189,17 +189,17 @@ function TablePosition({ row, name }: { row: Row; name: string }) {
     <HoverPreview
       className="fiche-table-wrap"
       label={t('fiche.tableLabel', { name })}
-      trigger={<MiniPeriodicTable position={position} category={category} symbol={row[COLUMNS.symbol]} className="fiche-table" />}
-      preview={<MiniPeriodicTable position={position} category={category} symbol={row[COLUMNS.symbol]} />}
+      trigger={<MiniPeriodicTable position={position} category={category} categories={categories} symbol={row[COLUMNS.symbol]} className="fiche-table" />}
+      preview={<MiniPeriodicTable position={position} category={category} categories={categories} symbol={row[COLUMNS.symbol]} />}
     />
   )
 }
 
 /** Tuile symbole/numéro à gauche du nom, mini tableau périodique à droite. */
-const ficheDecor: FicheDecorator = (row, { name }) => ({
+const ficheDecor = (categories: ReadonlyMap<string, string>): FicheDecorator => (row, { name }) => ({
   // « Hierro », pas « el Hierro » : l'article de la colonne `article` sert aux phrases, pas au titre.
   hideArticle: true,
-  trail: <TablePosition row={row} name={name} />,
+  trail: <TablePosition row={row} name={name} categories={categories} />,
   lead: (
     <span className={`element-tile fiche-tile ${categoryClass(row[COLUMNS.category] ?? '')}`} aria-hidden="true">
       <span className="element-number">{row[COLUMNS.number]}</span>
@@ -228,7 +228,7 @@ function buildDataset(rows: Row[], schemaConfig: SchemaConfig | null): Dataset {
       ht: 'Tablo peryodik eleman yo',
     },
     editable: true,
-    ficheDecor,
+    ficheDecor: ficheDecor(categoriesByCell(rows.map((row) => ({ z: Number(row[COLUMNS.number]), group: Number(row[COLUMNS.group]), period: Number(row[COLUMNS.period]), category: row[COLUMNS.category] ?? '' })))),
     // Configuration électronique : comparée par ensemble de sous-couches (ordre, espaces et exposants Unicode indifférents).
     answerMatchers: { [COLUMNS.configuration]: matchConfiguration },
     // « [Ar]4s2 3d6 » tapé au clavier est accepté en plus de « [Ar] 4s² 3d⁶ » (la donnée reste en ASCII).
